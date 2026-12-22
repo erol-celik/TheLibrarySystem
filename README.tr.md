@@ -61,7 +61,9 @@ cp .env.example .env
 
 Bu değerler hem `docker-compose.yml` hem de backend (`application.properties`) tarafından ortam değişkeni olarak okunur — aşağıdaki [Yapılandırma](#yapılandırma) bölümüne bakın.
 
-### 2. Seçenek A: Docker Compose (önerilen)
+### 2. Uygulamayı başlatın
+
+#### Seçenek A: Docker Compose (önerilen)
 
 ```bash
 docker compose up --build
@@ -69,7 +71,7 @@ docker compose up --build
 
 Bu komut MySQL'i, backend API'yi (port `8080`) ve frontend geliştirme sunucusunu (port `3000`) `.env`'deki değerlerle başlatır.
 
-### 2. Seçenek B: Servisleri yerel olarak çalıştırma
+#### Seçenek B: Servisleri yerel olarak çalıştırma
 
 **Backend** (yerel bir MySQL 8 gerekir; veritabanı ilk açılışta oluşur)
 

@@ -61,7 +61,9 @@ cp .env.example .env
 
 These are read as environment variables by both `docker-compose.yml` and the backend (`application.properties`) — see [Configuration](#configuration) below.
 
-### 2. Option A: Docker Compose (recommended)
+### 2. Start the app
+
+#### Option A: Docker Compose (recommended)
 
 ```bash
 docker compose up --build
@@ -69,7 +71,7 @@ docker compose up --build
 
 This starts MySQL, the backend API (port `8080`), and the frontend dev server (port `3000`), all using the values from `.env`.
 
-### 2. Option B: Run services locally
+#### Option B: Run services locally
 
 **Backend** (needs a local MySQL 8; the database is created on first start)
 
