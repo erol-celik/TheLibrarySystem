@@ -41,7 +41,7 @@ TheLibrarySystem/
 ## Prerequisites
 
 - Java 21+ and Maven (or the included `mvnw` wrapper)
-- Node.js 18+ and npm
+- Node.js 22+ and npm
 - Docker and Docker Compose (for the containerized setup)
 
 ## Getting Started

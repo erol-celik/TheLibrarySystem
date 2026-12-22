@@ -41,7 +41,7 @@ TheLibrarySystem/
 ## Ön Koşullar
 
 - Java 21+ ve Maven (veya depodaki `mvnw`)
-- Node.js 18+ ve npm
+- Node.js 22+ ve npm
 - Docker ve Docker Compose (konteynerli kurulum için)
 
 ## Başlarken
