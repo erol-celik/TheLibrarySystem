@@ -33,7 +33,7 @@ public class WalletService {
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new RuntimeException("User not found."));
 
-        Wallet wallet = walletRepository.findByUser(user)
+        Wallet wallet = walletRepository.findByUserForUpdate(user)
                 .orElseGet(() -> createWalletForUser(user)); // Cüzdan yoksa oluştur
 
         // Bakiyeyi artır
@@ -58,7 +58,7 @@ public class WalletService {
     // 2. Withdraw funds (System action - called by Rental Service)
     @Transactional
     public void withdrawFunds(User user, BigDecimal amount) {
-        Wallet wallet = walletRepository.findByUser(user)
+        Wallet wallet = walletRepository.findByUserForUpdate(user)
                 .orElseThrow(() -> new RuntimeException("Wallet not found."));
 
         if (wallet.getBalance().compareTo(amount) < 0) {

@@ -207,7 +207,7 @@ public class RentalService {
                 penalty = DAILY_PENALTY_RATE.multiply(BigDecimal.valueOf(daysLate));
 
                 // Deduct penalty from wallet
-                Wallet wallet = walletRepository.findByUser(rental.getUser())
+                Wallet wallet = walletRepository.findByUserForUpdate(rental.getUser())
                         .orElseThrow(() -> new RuntimeException("User wallet not found."));
 
                 wallet.setBalance(wallet.getBalance().subtract(penalty));
@@ -299,7 +299,7 @@ public class RentalService {
                 penalty = DAILY_PENALTY_RATE.multiply(BigDecimal.valueOf(daysLate));
 
                 // Deduct penalty from wallet
-                Wallet wallet = walletRepository.findByUser(rental.getUser())
+                Wallet wallet = walletRepository.findByUserForUpdate(rental.getUser())
                         .orElseThrow(() -> new RuntimeException("User wallet not found."));
 
                 wallet.setBalance(wallet.getBalance().subtract(penalty));
