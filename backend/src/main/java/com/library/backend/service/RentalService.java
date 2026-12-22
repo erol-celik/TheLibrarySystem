@@ -192,6 +192,11 @@ public class RentalService {
             throw new RuntimeException("Book is already returned.");
         }
 
+        // A request that was never approved did not take a copy from the stock
+        if (rental.getStatus() == RentalStatus.REQUESTED || rental.getStatus() == RentalStatus.REJECTED) {
+            throw new RuntimeException("Only borrowed books can be returned. Current status: " + rental.getStatus());
+        }
+
         // Late penalty calculation
         LocalDate today = LocalDate.now();
         BigDecimal penalty = BigDecimal.ZERO;
