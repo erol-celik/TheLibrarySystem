@@ -1,6 +1,14 @@
 # The Library System (BookHub)
 
+[English](README.md) · **Türkçe**
+
 Kullanıcıların kitap kiralayabildiği, satın alabildiği, satabildiği, bağışlayabildiği, yorum yapabildiği ve uygulama içi cüzdanını yönetebildiği bir tam yığın (full-stack) kütüphane yönetim platformu. Kütüphaneciler ve yöneticiler için içerik moderasyonu, bağış takibi ve platform istatistiklerini görüntüleme amaçlı özel panolar bulunur.
+
+![Okuyucunun ana sayfası](docs/images/home.jpg)
+
+| Cüzdan | Yönetici paneli |
+|---|---|
+| ![Cüzdan sayfası](docs/images/wallet.png) | ![Yönetici paneli](docs/images/admin.png) |
 
 ## Teknoloji Yığını
 
@@ -22,24 +30,28 @@ Kullanıcıların kitap kiralayabildiği, satın alabildiği, satabildiği, bağ
 ## Proje Yapısı
 
 ```
-BookHub/
+TheLibrarySystem/
 ├── backend/         # Spring Boot REST API
 ├── frontend/        # React + Vite tek sayfa uygulaması
-├── data.sql         # Veritabanı için başlangıç (seed) verisi
-├── mock.py          # Mock/seed veri üretmek için kullanılan script
+├── mock.py          # Başlangıç verisini üretir (backend/src/main/resources/data.sql)
 ├── .env.example     # Gerekli ortam değişkenlerinin şablonu (.env olarak kopyalayın)
 └── docker-compose.yml
 ```
 
 ## Ön Koşullar
 
-- Java 21+ ve Maven (veya dahili `mvnw` wrapper'ı — not: bu repoda wrapper'ın destek dosyaları eksik, aşağıya bakın)
+- Java 21+ ve Maven (veya depodaki `mvnw`)
 - Node.js 18+ ve npm
 - Docker ve Docker Compose (konteynerli kurulum için)
 
 ## Başlarken
 
 ### 1. Gizli bilgileri yapılandırın
+
+```bash
+git clone https://github.com/erol-celik/TheLibrarySystem.git
+cd TheLibrarySystem
+```
 
 `.env.example` dosyasını `.env` olarak kopyalayın ve `DB_PASSWORD` ile `JWT_SECRET` alanlarını kendi değerlerinizle doldurun:
 
@@ -52,23 +64,23 @@ Bu değerler hem `docker-compose.yml` hem de backend (`application.properties`) 
 ### 2. Seçenek A: Docker Compose (önerilen)
 
 ```bash
-docker-compose up --build
+docker compose up --build
 ```
 
 Bu komut MySQL'i, backend API'yi (port `8080`) ve frontend geliştirme sunucusunu (port `3000`) `.env`'deki değerlerle başlatır.
 
 ### 2. Seçenek B: Servisleri yerel olarak çalıştırma
 
-**Backend**
+**Backend** (yerel bir MySQL 8 gerekir; veritabanı ilk açılışta oluşur)
 
 ```bash
 cd backend
-./mvnw spring-boot:run
+export DB_PASSWORD=...  JWT_SECRET=...     # MySQL root parolası ve kendi imza anahtarınız
+export SPRING_DATASOURCE_URL="jdbc:mysql://localhost:3306/library_db_v2?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC"
+./mvnw spring-boot:run                     # Windows: .\mvnw.cmd spring-boot:run
 ```
 
-> Not: Maven wrapper'ının destek dosyaları (`.mvn/wrapper/`) bu repoda şu anda mevcut değil. `./mvnw` başarısız olursa, yerel olarak Maven kurup `mvn spring-boot:run` komutunu kullanabilir ya da `mvn -N wrapper:wrapper` ile wrapper'ı yeniden oluşturabilirsiniz.
-
-`application.properties`, `${DB_PASSWORD}` ve `${JWT_SECRET}` değerlerini ortam değişkenlerinden okuduğu için, yerel çalıştırmada (Docker Compose dışında) aynı değerleri `.env`'den kendi shell'inize aktarmanız gerekir, örn. macOS/Linux'ta `export $(cat .env | xargs)`.
+PowerShell'de aynı değişkenleri `$env:DB_PASSWORD = "..."` biçiminde verin. Adres gerekli, çünkü varsayılan adres Docker konteynerini gösteriyor.
 
 **Frontend**
 
@@ -89,10 +101,17 @@ Uygulama `http://localhost:3000` adresinde çalışacaktır.
 | `npm run lint` | ESLint çalıştırır |
 | `npm run preview` | Üretim derlemesini yerel olarak önizler |
 
+## Testler
+
+```bash
+cd backend
+./mvnw test        # aynı değişkenler ve çalışan bir MySQL gerekir
+```
+
 ## Yapılandırma
 
-Veritabanı kimlik bilgileri ve JWT imzalama anahtarı koda gömülü **değildir** — hem `docker-compose.yml` hem de `application.properties` bunları ortam değişkenlerinden (`DB_PASSWORD`, `JWT_SECRET`) okur; bu değerler yerel, git'e eklenmeyen bir `.env` dosyasından (commit edilmez) gelir. Gerekli anahtarlar için `.env.example`'a bakın. Yerel dışı herhangi bir dağıtım için bu değerleri, commit'lenen bir `.env` dosyası yerine platformunuzun kendi secrets mekanizmasıyla ayarlayın.
+`DB_PASSWORD` ve `JWT_SECRET` hem `docker-compose.yml` hem de `application.properties` tarafından ortam değişkeninden okunur. Docker Compose bunları commit edilmeyen `.env` dosyasından alır; örnek için `.env.example`.
 
 ## Lisans
 
-Bu repoda şu anda bir lisans dosyası bulunmamaktadır. Bir lisans eklenmediği sürece tüm haklar yazara aittir.
+Tüm hakları saklıdır.

@@ -1,6 +1,14 @@
 # The Library System (BookHub)
 
+**English** · [Türkçe](README.tr.md)
+
 A full-stack library management platform where users can rent, buy, sell, and donate books, leave reviews, and manage an in-app wallet. Librarians and admins get dedicated dashboards for moderating content, tracking donations, and viewing platform statistics.
+
+![Reader home page](docs/images/home.jpg)
+
+| Wallet | Admin panel |
+|---|---|
+| ![Wallet page](docs/images/wallet.png) | ![Admin dashboard](docs/images/admin.png) |
 
 ## Tech Stack
 
@@ -22,24 +30,28 @@ A full-stack library management platform where users can rent, buy, sell, and do
 ## Project Structure
 
 ```
-BookHub/
+TheLibrarySystem/
 ├── backend/         # Spring Boot REST API
 ├── frontend/        # React + Vite single-page app
-├── data.sql         # Seed data for the database
-├── mock.py          # Script used to generate mock/seed data
+├── mock.py          # Generates the seed data (backend/src/main/resources/data.sql)
 ├── .env.example     # Template for required environment variables (copy to .env)
 └── docker-compose.yml
 ```
 
 ## Prerequisites
 
-- Java 21+ and Maven (or use the included `mvnw` wrapper — note: wrapper support files are currently missing from this repo, see below)
+- Java 21+ and Maven (or the included `mvnw` wrapper)
 - Node.js 18+ and npm
 - Docker and Docker Compose (for the containerized setup)
 
 ## Getting Started
 
 ### 1. Configure secrets
+
+```bash
+git clone https://github.com/erol-celik/TheLibrarySystem.git
+cd TheLibrarySystem
+```
 
 Copy `.env.example` to `.env` and fill in `DB_PASSWORD` and `JWT_SECRET` with your own values:
 
@@ -52,23 +64,23 @@ These are read as environment variables by both `docker-compose.yml` and the bac
 ### 2. Option A: Docker Compose (recommended)
 
 ```bash
-docker-compose up --build
+docker compose up --build
 ```
 
 This starts MySQL, the backend API (port `8080`), and the frontend dev server (port `3000`), all using the values from `.env`.
 
 ### 2. Option B: Run services locally
 
-**Backend**
+**Backend** (needs a local MySQL 8; the database is created on first start)
 
 ```bash
 cd backend
-./mvnw spring-boot:run
+export DB_PASSWORD=...  JWT_SECRET=...     # the MySQL root password and your own signing key
+export SPRING_DATASOURCE_URL="jdbc:mysql://localhost:3306/library_db_v2?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC"
+./mvnw spring-boot:run                     # Windows: .\mvnw.cmd spring-boot:run
 ```
 
-> Note: the Maven wrapper's support files (`.mvn/wrapper/`) are not currently present in this repository. If `./mvnw` fails, install Maven locally and run `mvn spring-boot:run` instead, or regenerate the wrapper with `mvn -N wrapper:wrapper`.
-
-Since `application.properties` reads `${DB_PASSWORD}` and `${JWT_SECRET}` from the environment, export the same values from `.env` into your shell before running locally (outside Docker Compose), e.g. `export $(cat .env | xargs)` on macOS/Linux.
+In PowerShell set the same variables with `$env:DB_PASSWORD = "..."`. The URL is needed because the default one points to the Docker container.
 
 **Frontend**
 
@@ -89,10 +101,17 @@ The app will be available at `http://localhost:3000`.
 | `npm run lint` | Run ESLint |
 | `npm run preview` | Preview the production build locally |
 
+## Tests
+
+```bash
+cd backend
+./mvnw test        # needs the same variables and a running MySQL
+```
+
 ## Configuration
 
-Database credentials and the JWT signing secret are **not** hardcoded — both `docker-compose.yml` and `application.properties` read them from environment variables (`DB_PASSWORD`, `JWT_SECRET`), sourced from a local `.env` file (gitignored, never committed). See `.env.example` for the required keys. For any non-local deployment, set these through your platform's own secrets mechanism rather than a checked-in `.env` file.
+`DB_PASSWORD` and `JWT_SECRET` are read from the environment by both `docker-compose.yml` and `application.properties`. Docker Compose takes them from `.env`, which is not committed; see `.env.example`.
 
 ## License
 
-No license file is currently included in this repository. All rights reserved by the author unless a license is added.
+All rights reserved.

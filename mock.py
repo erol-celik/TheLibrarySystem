@@ -19,7 +19,7 @@ fake = Faker(['en_US'])
 Faker.seed(42)
 random.seed(42)
 
-f = open("data.sql", "w", encoding="utf-8")
+f = open("backend/src/main/resources/data.sql", "w", encoding="utf-8")
 
 # --- MEMORY ---
 books_registry = []  
