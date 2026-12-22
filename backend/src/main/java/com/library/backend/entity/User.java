@@ -1,6 +1,7 @@
 package com.library.backend.entity;
 
 import com.library.backend.entity.enums.RoleType;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -28,6 +29,8 @@ public class User extends BaseEntity implements UserDetails {
     @Column(nullable = false, unique = true)
     private String email;
 
+    // Entities such as Review are returned with their User: private fields must never be serialized.
+    @JsonIgnore
     @Column(nullable = false)
     private String password;
 
@@ -43,9 +46,11 @@ public class User extends BaseEntity implements UserDetails {
     @Column(name = "bio", columnDefinition = "TEXT")
     private String bio;
 
+    @JsonIgnore
     @Column(name = "phone_number")
     private String phoneNumber;
 
+    @JsonIgnore
     @Column(name = "address", columnDefinition = "TEXT")
     private String address;
 
