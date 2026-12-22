@@ -11,7 +11,7 @@ export interface Feedback {
     bookTitle?: string;
     bookAuthor?: string;
     feedbackStatus: 'NEW' | 'RESOLVED';
-    createdAt: string;
+    createdDate: string;
 }
 
 export const FeedbackService = {

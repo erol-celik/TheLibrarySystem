@@ -4,13 +4,17 @@ import { Wallet as WalletIcon, Plus, CreditCard, TrendingUp, DollarSign, Shoppin
 export interface Transaction {
   id: string;
   type?: 'credit' | 'debit';
-  transactionType?: 'DEPOSIT' | 'PURCHASE' | 'RENTAL';
+  transactionType?: string;
   amount: number;
-  description: string;
-  createdAt?: string;
-  date?: string;
+  createdDate?: string;
   username: string;
 }
+
+const transactionLabels: Record<string, string> = {
+  DEPOSIT: 'Funds added',
+  PURCHASE: 'Book purchase',
+  PENALTY_PAYMENT: 'Late fee',
+};
 
 interface WalletProps {
   balance: number;
@@ -223,9 +227,9 @@ export function Wallet({ balance, onAddFunds, transactions = [], currentUsername
                       )}
                     </div>
                     <div>
-                      <p className="text-gray-900 dark:text-white font-semibold">{transaction.description}</p>
+                      <p className="text-gray-900 dark:text-white font-semibold">{transactionLabels[transaction.transactionType ?? ''] ?? 'Transaction'}</p>
                       <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                        {transaction.date || transaction.createdAt ? new Date(transaction.date || transaction.createdAt!).toLocaleString('en-US') : "No date"}
+                        {transaction.createdDate ? new Date(transaction.createdDate).toLocaleString('en-US') : "No date"}
                       </p>
                     </div>
                   </div>

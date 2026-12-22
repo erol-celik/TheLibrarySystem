@@ -9,7 +9,7 @@ interface Feedback {
   feedbackType: 'COMPLAINT' | 'SUGGESTION';
   message: string;
   feedbackStatus: 'NEW' | 'RESOLVED';
-  createdAt: string;
+  createdDate: string;
 }
 
 interface BookSuggestion {
@@ -156,7 +156,7 @@ export function FeedbackManagement() {
                   </div>
                   <p className="text-gray-800 dark:text-gray-200 mb-3">{item.message}</p>
                   <div className="text-xs text-gray-400">
-                    {new Date(item.createdAt).toLocaleDateString()}
+                    {new Date(item.createdDate).toLocaleDateString()}
                   </div>
                 </div>
                 {item.feedbackStatus === 'NEW' && (
