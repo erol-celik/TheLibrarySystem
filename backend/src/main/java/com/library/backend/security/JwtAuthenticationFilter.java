@@ -2,6 +2,7 @@ package com.library.backend.security; // Senin yeni paketin
 
 import com.library.backend.security.JwtService;
 import com.library.backend.security.UserDetailsServiceImpl; // Service paketinde bırakmıştık
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -11,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -48,16 +50,30 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         jwt = authHeader.substring(7);
 
         // 4. Token'ın içinden E-Postayı (Kullanıcı Adını) çıkar
-        userEmail = jwtService.extractUsername(jwt);
+        // Bozuk ya da süresi dolmuş token hata değildir: istek girişsiz sayılır. Aksi hâlde eski token'ı
+        // saklayan tarayıcı yeniden giriş bile yapamaz.
+        try {
+            userEmail = jwtService.extractUsername(jwt);
+        } catch (JwtException | IllegalArgumentException e) {
+            filterChain.doFilter(request, response);
+            return;
+        }
 
         // 5. E-posta var mı ve kullanıcı henüz sisteme giriş yapmış görünmüyor mu?
         if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
 
             // Veritabanından bu kullanıcıyı bul
-            UserDetails userDetails = this.userDetailsService.loadUserByUsername(userEmail);
+            UserDetails userDetails;
+            try {
+                userDetails = this.userDetailsService.loadUserByUsername(userEmail);
+            } catch (UsernameNotFoundException e) {
+                filterChain.doFilter(request, response);
+                return;
+            }
 
             // 6. Token geçerli mi? (İmzası doğru mu, süresi dolmuş mu?)
-            if (jwtService.isTokenValid(jwt, userDetails)) {
+            // Askıya alınan kullanıcı, token'ının süresi dolmadan da erişimini kaybeder.
+            if (userDetails.isAccountNonLocked() && jwtService.isTokenValid(jwt, userDetails)) {
 
                 // 7. GEÇERLİ! O zaman sisteme "Bu adam Ali'dir, yetkileri de şunlardır" diye kaydet.
                 UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
