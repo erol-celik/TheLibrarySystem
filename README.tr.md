@@ -2,7 +2,7 @@
 
 [English](README.md) · **Türkçe**
 
-Kullanıcıların kitap kiralayabildiği, satın alabildiği, satabildiği, bağışlayabildiği, yorum yapabildiği ve uygulama içi cüzdanını yönetebildiği bir tam yığın (full-stack) kütüphane yönetim platformu. Kütüphaneciler ve yöneticiler için içerik moderasyonu, bağış takibi ve platform istatistiklerini görüntüleme amaçlı özel panolar bulunur.
+Uygulama içi cüzdanla kitap kiralanan, alınıp satılan, bağışlanan ve yorumlanan full-stack bir kütüphane platformu. Kütüphaneciler ve yöneticiler için içerik moderasyonu, bağış takibi ve platform istatistiklerini görüntüleme amaçlı özel panolar bulunur.
 
 ![Okuyucunun ana sayfası](docs/images/home.jpg)
 
@@ -46,7 +46,7 @@ TheLibrarySystem/
 
 ## Başlarken
 
-### 1. Gizli bilgileri yapılandırın
+### 1. Ortam değişkenlerini ayarlayın
 
 ```bash
 git clone https://github.com/erol-celik/TheLibrarySystem.git
