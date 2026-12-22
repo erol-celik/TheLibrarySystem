@@ -35,8 +35,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         // 1. İsteğin Başlığından (Header) Token'ı Al
         final String authHeader = request.getHeader("Authorization");
-        final String jwt;
-        final String userEmail;
 
         // 2. Kontrol: Header boş mu veya "Bearer " ile başlamıyor mu?
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
@@ -46,52 +44,33 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        // 3. Token'ı Ayıkla ("Bearer " kısmını at, gerisini al)
-        jwt = authHeader.substring(7);
-
-        // 4. Token'ın içinden E-Postayı (Kullanıcı Adını) çıkar
-        // Bozuk ya da süresi dolmuş token hata değildir: istek girişsiz sayılır. Aksi hâlde eski token'ı
-        // saklayan tarayıcı yeniden giriş bile yapamaz.
+        // 3. Bozuk ya da süresi dolmuş token hata değildir: istek girişsiz sayılır. Aksi hâlde eski
+        // token'ı saklayan tarayıcı yeniden giriş bile yapamaz.
         try {
-            userEmail = jwtService.extractUsername(jwt);
-        } catch (JwtException | IllegalArgumentException e) {
-            filterChain.doFilter(request, response);
+            authenticate(authHeader.substring(7), request);
+        } catch (JwtException | IllegalArgumentException | UsernameNotFoundException e) {
+            SecurityContextHolder.clearContext();
+        }
+
+        // 4. İsteği devam ettir (Controller'a gitmesine izin ver)
+        filterChain.doFilter(request, response);
+    }
+
+    private void authenticate(String jwt, HttpServletRequest request) {
+        String userEmail = jwtService.extractUsername(jwt);
+        if (userEmail == null || SecurityContextHolder.getContext().getAuthentication() != null) {
             return;
         }
 
-        // 5. E-posta var mı ve kullanıcı henüz sisteme giriş yapmış görünmüyor mu?
-        if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-
-            // Veritabanından bu kullanıcıyı bul
-            UserDetails userDetails;
-            try {
-                userDetails = this.userDetailsService.loadUserByUsername(userEmail);
-            } catch (UsernameNotFoundException e) {
-                filterChain.doFilter(request, response);
-                return;
-            }
-
-            // 6. Token geçerli mi? (İmzası doğru mu, süresi dolmuş mu?)
-            // Askıya alınan kullanıcı, token'ının süresi dolmadan da erişimini kaybeder.
-            if (userDetails.isAccountNonLocked() && jwtService.isTokenValid(jwt, userDetails)) {
-
-                // 7. GEÇERLİ! O zaman sisteme "Bu adam Ali'dir, yetkileri de şunlardır" diye kaydet.
-                UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                        userDetails,
-                        null,
-                        userDetails.getAuthorities()
-                );
-
-                authToken.setDetails(
-                        new WebAuthenticationDetailsSource().buildDetails(request)
-                );
-
-                // Güvenlik Context'ine kimliği koyuyoruz. Artık Spring Security Ali'yi tanıyor.
-                SecurityContextHolder.getContext().setAuthentication(authToken);
-            }
+        UserDetails userDetails = userDetailsService.loadUserByUsername(userEmail);
+        // Askıya alınan kullanıcı, token'ının süresi dolmadan da erişimini kaybeder.
+        if (!userDetails.isAccountNonLocked() || !jwtService.isTokenValid(jwt, userDetails)) {
+            return;
         }
 
-        // 8. İsteği devam ettir (Controller'a gitmesine izin ver)
-        filterChain.doFilter(request, response);
+        UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
+                userDetails, null, userDetails.getAuthorities());
+        authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+        SecurityContextHolder.getContext().setAuthentication(authToken);
     }
 }

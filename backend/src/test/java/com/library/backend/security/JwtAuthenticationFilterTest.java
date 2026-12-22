@@ -2,10 +2,12 @@ package com.library.backend.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.library.backend.entity.User;
+import io.jsonwebtoken.ExpiredJwtException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockFilterChain;
@@ -55,6 +57,20 @@ class JwtAuthenticationFilterTest {
 
         filter.doFilter(request(jwtService.generateToken(user)), new MockHttpServletResponse(), chain);
 
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+    }
+
+    @Test
+    void tokenExpiringDuringTheRequestIsTreatedAsAnonymous() throws Exception {
+        JwtService expiring = mock(JwtService.class);
+        when(expiring.extractUsername("token")).thenReturn("reader@example.test");
+        when(expiring.isTokenValid(any(), any())).thenThrow(new ExpiredJwtException(null, null, "expired"));
+        user(false);
+
+        new JwtAuthenticationFilter(expiring, users)
+                .doFilter(request("token"), new MockHttpServletResponse(), chain);
+
+        assertThat(chain.getRequest()).isNotNull();
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
     }
 
